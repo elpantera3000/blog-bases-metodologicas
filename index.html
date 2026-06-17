@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog Académico — Bases Metodológicas de la Investigación</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#111;--ink2:#444;--ink3:#888;
+  --bg:#f9f8f6;--surface:#fff;
+  --border:#e2e0db;--border2:#ccc;
+  --blue:#1A4F8A;--blue-light:#E8F0FA;--blue-mid:#b5d0f0;
+  --red:#C0272D;--red-light:#fef0f0;
+  --green:#2d6a4f;--green-light:#eaf4ef;
+  --radius:10px;--radius-sm:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--ink:#f0efed;--ink2:#bbb;--ink3:#777;--bg:#111;--surface:#1a1a1a;--border:#2a2a2a;--border2:#333;--blue-light:#0d2240;--green-light:#0d2218;--red-light:#2a0b0b}
+}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink);min-height:100vh}
+
+/* HEADER */
+.site-header{background:var(--blue);padding:0;position:sticky;top:0;z-index:100;box-shadow:0 1px 8px rgba(0,0,0,.15)}
+.header-inner{max-width:860px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.site-logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo-text h1{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.2px}
+.logo-text p{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px}
+.btn-new{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s;font-family:'Inter',sans-serif}
+.btn-new:hover{background:rgba(255,255,255,.25)}
+.btn-new svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.5}
+
+/* MAIN LAYOUT */
+.container{max-width:860px;margin:0 auto;padding:32px 24px}
+
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);width:100%;max-width:600px;padding:28px;position:relative}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:20px;color:var(--ink)}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;padding:4px;color:var(--ink3);line-height:1}
+.modal-close svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:500;color:var(--ink2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--ink);background:var(--surface);font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--blue)}
+textarea.form-input{min-height:140px;resize:vertical;line-height:1.65}
+
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.upload-zone:hover{border-color:var(--blue)}
+.upload-zone input{display:none}
+.upload-icon{margin:0 auto 10px;width:40px;height:40px;background:var(--blue-light);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center}
+.upload-icon svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2}
+.upload-zone p{font-size:13px;color:var(--ink2);font-weight:500}
+.upload-zone span{font-size:11px;color:var(--ink3);display:block;margin-top:4px}
+.pdf-chips{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.pdf-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
+.chip-icon svg{width:18px;height:18px;stroke:var(--red);fill:none;stroke-width:2}
+.chip-name{flex:1;font-size:12px;font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.chip-size{font-size:11px;color:var(--ink3);white-space:nowrap}
+.chip-del{cursor:pointer;background:none;border:none;color:var(--ink3);padding:2px;line-height:1}
+.chip-del svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+.btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.btn-primary{padding:9px 22px;background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;transition:opacity .15s}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary svg,.btn-ai svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.5}
+.btn-secondary{padding:9px 16px;background:none;color:var(--ink2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s}
+.btn-secondary:hover{background:var(--bg)}
+.btn-ai{padding:7px 14px;background:var(--blue-light);color:var(--blue);border:1px solid var(--blue-mid);border-radius:var(--radius-sm);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-weight:500;transition:opacity .15s}
+.btn-ai:hover{opacity:.8}
+.btn-ai svg{stroke:var(--blue)}
+
+/* AI INDICATOR */
+.ai-bar{display:none;background:var(--blue-light);border:1px solid var(--blue-mid);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;align-items:center;gap:10px}
+.ai-bar.show{display:flex}
+.ai-bar p{font-size:13px;color:var(--blue);flex:1}
+.spinner{width:18px;height:18px;stroke:var(--blue);fill:none;animation:spin 1s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* FEED */
+.feed-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.feed-title{font-size:22px;font-weight:600;color:var(--ink)}
+.feed-count{font-size:13px;color:var(--ink3)}
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{width:56px;height:56px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.empty-icon svg{width:28px;height:28px;stroke:var(--ink3);fill:none;stroke-width:1.5}
+.empty-state h3{font-size:16px;font-weight:500;margin-bottom:6px;color:var(--ink2)}
+.empty-state p{font-size:13px;color:var(--ink3)}
+
+/* POST CARD */
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.post-card:hover{border-color:var(--blue);box-shadow:0 2px 12px rgba(26,79,138,.08)}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pc-title{font-size:16px;font-weight:600;color:var(--ink);line-height:1.35}
+.pc-actions{display:flex;gap:4px;flex-shrink:0}
+.pc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-gray{background:var(--bg);color:var(--ink3);border:1px solid var(--border)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.pc-date{font-size:11px;color:var(--ink3);font-family:'DM Mono',monospace}
+.pc-excerpt{font-size:13px;color:var(--ink2);margin-top:10px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.icon-btn{width:28px;height:28px;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink3);transition:all .15s}
+.icon-btn:hover{background:var(--bg);border-color:var(--border2)}
+.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* POST VIEW */
+.post-view{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+.pv-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink3);cursor:pointer;margin-bottom:20px;background:none;border:none;font-family:'Inter',sans-serif;transition:color .15s;padding:0}
+.pv-back:hover{color:var(--ink)}
+.pv-back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.pv-title{font-size:24px;font-weight:700;line-height:1.3;margin-bottom:14px;color:var(--ink)}
+.pv-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.pv-body{font-size:15px;line-height:1.85;color:var(--ink);white-space:pre-wrap}
+.pv-pdfs{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+.pv-pdfs-title{font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.pdf-dl{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:8px;text-decoration:none;transition:border-color .15s}
+.pdf-dl:hover{border-color:var(--blue)}
+.pdf-dl-icon svg{width:22px;height:22px;stroke:var(--red);fill:none;stroke-width:1.5}
+.pdf-dl-info{flex:1}
+.pdf-dl-name{font-size:13px;font-weight:500;color:var(--ink);font-family:'DM Mono',monospace}
+.pdf-dl-size{font-size:11px;color:var(--ink3);margin-top:2px}
+.pdf-dl-arrow svg{width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:2}
+
+/* SHARE BOX */
+.share-box{background:var(--green-light);border:1px solid #8dc5a7;border-radius:var(--radius);padding:18px 20px;margin-top:16px}
+.share-box-title{font-size:13px;font-weight:600;color:var(--green);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.share-box-title svg{width:15px;height:15px;stroke:var(--green);fill:none;stroke-width:2}
+.share-box p{font-size:12px;color:#3d8060;margin-bottom:10px}
+.share-row{display:flex;gap:8px}
+.share-input{flex:1;padding:8px 10px;border:1px solid #8dc5a7;border-radius:var(--radius-sm);font-size:12px;font-family:'DM Mono',monospace;background:var(--surface);color:var(--ink);outline:none}
+.btn-copy{padding:8px 16px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif;white-space:nowrap;transition:opacity .15s}
+.btn-copy:hover{opacity:.85}
+.btn-copy svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.5}
+.copy-ok{font-size:12px;color:var(--green);margin-top:8px;display:none;align-items:center;gap:4px}
+.copy-ok.show{display:flex}
+.copy-ok svg{width:14px;height:14px;stroke:var(--green);fill:none;stroke-width:2.5}
+
+/* PAGES */
+#page-feed{display:block}
+#page-view{display:none}
+
+@media(max-width:600px){
+  .container{padding:20px 14px}
+  .header-inner{padding:12px 16px}
+  .pv-title{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="site-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+      </div>
+      <div class="logo-text">
+        <h1>Blog Académico</h1>
+        <p>Bases Metodológicas · UVM Lomas Verdes · 2025-B</p>
+      </div>
+    </div>
+    <button class="btn-new" onclick="openModal()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nueva entrada
+    </button>
+  </div>
+</header>
+
+<!-- MODAL: NUEVA ENTRADA -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="modal-title">Nueva entrada</div>
+
+    <div class="ai-bar" id="ai-bar">
+      <svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="28 56"/></svg>
+      <p id="ai-status">Procesando con IA...</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Título</label>
+      <input class="form-input" id="inp-title" type="text" placeholder="ej. Reflexión sobre el marco teórico">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Categoría</label>
+      <select class="form-input" id="inp-cat">
+        <option>Reflexión</option>
+        <option>Avance de investigación</option>
+        <option>Marco teórico</option>
+        <option>Metodología</option>
+        <option>Resultados</option>
+        <option>Recurso bibliográfico</option>
+        <option>Otro</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Contenido</label>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <button class="btn-ai" onclick="aiExpand()">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Expandir con IA
+        </button>
+        <button class="btn-ai" onclick="aiSummarize()">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+          Resumir con IA
+        </button>
+      </div>
+      <textarea class="form-input" id="inp-body" placeholder="Escribe el contenido de tu entrada..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Adjuntar PDFs</label>
+      <div class="upload-zone" onclick="document.getElementById('pdf-input').click()">
+        <input type="file" id="pdf-input" accept=".pdf" multiple onchange="handlePDFs(this)">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        </div>
+        <p>Haz clic para subir PDFs</p>
+        <span>Puedes adjuntar uno o varios archivos .pdf</span>
+      </div>
+      <div class="pdf-chips" id="pdf-chips"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-publish" onclick="publishPost()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Publicar
+      </button>
+      <button class="btn-secondary" onclick="clearForm()">Limpiar</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEED -->
+<main class="container">
+  <div id="page-feed">
+    <div class="feed-header">
+      <div>
+        <div class="feed-title">Entradas del blog</div>
+        <div class="feed-count" id="feed-count"></div>
+      </div>
+    </div>
+    <div id="posts-list"></div>
+  </div>
+
+  <!-- POST VIEW -->
+  <div id="page-view">
+    <button class="pv-back" onclick="showFeed()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver a entradas
+    </button>
+    <div class="post-view">
+      <h2 class="pv-title" id="pv-title"></h2>
+      <div class="pv-meta" id="pv-meta"></div>
+      <div class="pv-body" id="pv-body"></div>
+      <div id="pv-pdfs"></div>
+    </div>
+    <div class="share-box">
+      <div class="share-box-title">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Compartir esta entrada
+      </div>
+      <p>Copia el enlace y envíalo a tu profesor o compañeros.</p>
+      <div class="share-row">
+        <input class="share-input" id="share-url-inp" type="text" readonly>
+        <button class="btn-copy" onclick="copyLink()">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar
+        </button>
+      </div>
+      <div class="copy-ok" id="copy-ok">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        ¡Enlace copiado!
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const CLAUDE_API = 'https://api.anthropic.com/v1/messages';
+let pendingPDFs = [];
+let currentPost = null;
+
+// --- STORAGE helpers ---
+async function sGet(k){try{const r=await window.storage.get(k);return r?JSON.parse(r.value):null}catch(e){return null}}
+async function sSet(k,v){try{await window.storage.set(k,JSON.stringify(v))}catch(e){}}
+async function sDel(k){try{await window.storage.delete(k)}catch(e){}}
+async function sList(p){try{const r=await window.storage.list(p);return r&&r.keys?r.keys:[]}catch(e){return[]}}
+
+// --- INIT ---
+window.addEventListener('load',()=>{
+  loadFeed();
+  const params=new URLSearchParams(location.search);
+  const pid=params.get('post');
+  if(pid) openPost(pid);
+});
+
+// --- FEED ---
+async function loadFeed(){
+  const list=document.getElementById('posts-list');
+  list.innerHTML='<p style="font-size:13px;color:#888;padding:16px 0">Cargando...</p>';
+  const keys=await sList('post:');
+  if(!keys.length){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>No hay entradas aún</h3><p>Haz clic en "Nueva entrada" para empezar</p></div>`;
+    document.getElementById('feed-count').textContent='';
+    return;
+  }
+  const posts=[];
+  for(const k of keys){const p=await sGet(k);if(p)posts.push(p);}
+  posts.sort((a,b)=>b.ts-a.ts);
+  document.getElementById('feed-count').textContent=posts.length+' entrada'+(posts.length===1?'':'s');
+  list.innerHTML='';
+  posts.forEach(p=>list.appendChild(buildCard(p)));
+}
+
+function buildCard(p){
+  const d=document.createElement('div');
+  d.className='post-card';
+  const date=new Date(p.ts).toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+  const hasPDF=p.pdfs&&p.pdfs.length>0;
+  d.innerHTML=`<div class="pc-top"><div><div class="pc-title">${esc(p.title)}</div><div class="pc-meta"><span class="badge badge-blue">${esc(p.cat)}</span><span class="pc-date">${date}</span>${hasPDF?`<span class="badge badge-red">📎 ${p.pdfs.length} PDF${p.pdfs.length>1?'s':''}</span>`:''}</div></div><div class="pc-actions"><button class="icon-btn" title="Eliminar" onclick="delPost('${p.id}',event)"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></div><div class="pc-excerpt">${esc(p.body)}</div>`;
+  d.querySelector('.pc-title').addEventListener('click',()=>openPost(p.id));
+  d.querySelector('.pc-excerpt').addEventListener('click',()=>openPost(p.id));
+  return d;
+}
+
+async function openPost(id){
+  const p=await sGet('post:'+id);
+  if(!p)return;
+  currentPost=p;
+  document.getElementById('pv-title').textContent=p.title;
+  const date=new Date(p.ts).toLocaleDateString('es-MX',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('pv-meta').innerHTML=`<span class="badge badge-blue">${esc(p.cat)}</span><span style="font-size:12px;color:#888;font-family:'DM Mono',monospace">${date}</span>`;
+  document.getElementById('pv-body').textContent=p.body;
+  const pdvsEl=document.getElementById('pv-pdfs');
+  if(p.pdfs&&p.pdfs.length){
+    pdvsEl.innerHTML=`<div class="pv-pdfs"><div class="pv-pdfs-title">Archivos adjuntos</div>${p.pdfs.map(f=>`<a class="pdf-dl" href="${f.dataUrl}" download="${esc(f.name)}"><div class="pdf-dl-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="pdf-dl-info"><div class="pdf-dl-name">${esc(f.name)}</div><div class="pdf-dl-size">${f.size}</div></div><div class="pdf-dl-arrow"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div></a>`).join('')}</div>`;
+  }else{pdvsEl.innerHTML='';}
+  const shareUrl=`${location.origin}${location.pathname}?post=${p.id}`;
+  document.getElementById('share-url-inp').value=shareUrl;
+  document.getElementById('page-feed').style.display='none';
+  document.getElementById('page-view').style.display='block';
+  window.scrollTo(0,0);
+  history.pushState(null,'','?post='+p.id);
+}
+
+function showFeed(){
+  document.getElementById('page-feed').style.display='block';
+  document.getElementById('page-view').style.display='none';
+  history.pushState(null,'',location.pathname);
+  loadFeed();
+}
+
+async function delPost(id,ev){
+  ev.stopPropagation();
+  if(!confirm('¿Eliminar esta entrada?'))return;
+  await sDel('post:'+id);
+  loadFeed();
+}
+
+// --- PUBLISH ---
+async function publishPost(){
+  const title=document.getElementById('inp-title').value.trim();
+  const body=document.getElementById('inp-body').value.trim();
+  const cat=document.getElementById('inp-cat').value;
+  if(!title||!body){alert('Escribe un título y contenido.');return;}
+  const btn=document.getElementById('btn-publish');
+  btn.disabled=true;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const post={id,title,body,cat,ts:Date.now(),pdfs:[...pendingPDFs]};
+  await sSet('post:'+id,post);
+  clearForm();
+  closeModal();
+  loadFeed();
+  btn.disabled=false;
+}
+
+// --- PDF UPLOAD ---
+function handlePDFs(input){
+  Array.from(input.files).forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=e=>{pendingPDFs.push({name:f.name,size:fmtSize(f.size),dataUrl:e.target.result});renderChips();};
+    reader.readAsDataURL(f);
+  });
+  input.value='';
+}
+
+function renderChips(){
+  const c=document.getElementById('pdf-chips');
+  c.innerHTML='';
+  pendingPDFs.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='pdf-chip';
+    d.innerHTML=`<div class="chip-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="chip-name">${esc(f.name)}</span><span class="chip-size">${f.size}</span><button class="chip-del" onclick="removePDF(${i})"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+    c.appendChild(d);
+  });
+}
+
+function removePDF(i){pendingPDFs.splice(i,1);renderChips();}
+
+// --- AI ---
+async function aiExpand(){
+  const body=document.getElementById('inp-body').value.trim();
+  const title=document.getElementById('inp-title').value.trim();
+  if(!body&&!title){alert('Escribe al menos un título o borrador.');return;}
+  showAI('Expandiendo con IA...');
+  try{
+    const prompt=`Eres asistente académico de la materia Bases Metodológicas de la Investigación. El alumno es Emilio Reyes Velázquez (UVM Lomas Verdes, tema: amenazas y estrategias de mitigación en ciberseguridad). Expande y mejora académicamente la siguiente entrada de blog. Responde SOLO con el texto expandido, sin etiquetas ni explicaciones.\n\nTítulo: ${title}\n\nContenido:\n${body}`;
+    const r=await fetch(CLAUDE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    const txt=d.content?.find(c=>c.type==='text')?.text||'';
+    if(txt)document.getElementById('inp-body').value=txt;
+  }catch(e){alert('Error al conectar con la IA.');}
+  hideAI();
+}
+
+async function aiSummarize(){
+  const body=document.getElementById('inp-body').value.trim();
+  if(!body){alert('Escribe el contenido a resumir.');return;}
+  showAI('Resumiendo con IA...');
+  try{
+    const prompt=`Resume el siguiente texto académico en 3-4 oraciones claras y concisas. Responde SOLO con el resumen, sin etiquetas.\n\n${body}`;
+    const r=await fetch(CLAUDE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:400,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    const txt=d.content?.find(c=>c.type==='text')?.text||'';
+    if(txt)document.getElementById('inp-body').value=txt;
+  }catch(e){alert('Error al conectar con la IA.');}
+  hideAI();
+}
+
+function showAI(msg){const b=document.getElementById('ai-bar');b.classList.add('show');document.getElementById('ai-status').textContent=msg;}
+function hideAI(){document.getElementById('ai-bar').classList.remove('show');}
+
+// --- MODAL ---
+function openModal(){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+function clearForm(){
+  document.getElementById('inp-title').value='';
+  document.getElementById('inp-body').value='';
+  document.getElementById('inp-cat').value='Reflexión';
+  pendingPDFs=[];renderChips();
+}
+
+// --- SHARE ---
+function copyLink(){
+  const inp=document.getElementById('share-url-inp');
+  navigator.clipboard.writeText(inp.value).then(()=>showCopyOk()).catch(()=>{inp.select();document.execCommand('copy');showCopyOk();});
+}
+function showCopyOk(){const el=document.getElementById('copy-ok');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+
+// --- UTILS ---
+function esc(s){const d=document.createElement('div');d.appendChild(document.createTextNode(String(s)));return d.innerHTML;}
+function fmtSize(b){if(b<1024)return b+'B';if(b<1048576)return Math.round(b/1024)+'KB';return(b/1048576).toFixed(1)+'MB';}
+</script>
+</body>
+</html>
